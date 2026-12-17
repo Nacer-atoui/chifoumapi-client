@@ -6,7 +6,7 @@ const {setTimeout: sleep} = require('node:timers/promises');
 // Charge les variables d'environnement depuis le fichier .env situé à côté du script.
 require('dotenv').config({path: path.join(__dirname, '.env'), quiet: true});
 
-const {getCurrentRound, submitSign} = require('./api');
+const {getCurrentRound, submitSign, getLastBossSign, getMostPlayedSign} = require('./api');
 const {chooseSign} = require('./strategy');
 
 const API_URL = 'https://chifoumi.formatrice-ia.fr';
@@ -33,7 +33,8 @@ async function run() {
             // Ne joue que pendant une manche ouverte et non encore jouée localement.
             if (round.phase === 'open' && round.round_id !== lastRoundId) {
                 // La stratégie reçoit le dernier signe mémorisé.
-                const sign = chooseSign(lastSign);
+                const mostPlayed = await getMostPlayedSign('https://chifoumi.formatrice-ia.fr');
+                const sign = chooseSign(lastSign, mostPlayed);
 
                 await submitSign(API_URL, token, sign);
 
@@ -63,3 +64,5 @@ run().catch((error) => {
     console.error(error.message);
     process.exitCode = 1;
 });
+
+module.exports = {run};
